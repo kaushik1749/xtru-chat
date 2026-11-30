@@ -4,7 +4,7 @@ import threading
 import time
 
 FIREBASE_API_KEY = "AIzaSyB40Ur3Jx-UdY37B0NuH2KCeI8IolSjkOc"
-FIREBASE_DB_URL = "https://xtra-chat-eac08-default-rtdb.firebaseio.com"  # bina last '/' ke
+FIREBASE_DB_URL = "https://xtra-chat-eac08-default-rtdb.firebaseio.com"
 
 def main(page: ft.Page):
     page.title = "Xtra Chat"
@@ -17,7 +17,7 @@ def main(page: ft.Page):
 
     # --- CHAT SCREEN ---
     def show_chat_screen():
-        page.clean()
+        page.controls.clear()
         page.vertical_alignment = ft.MainAxisAlignment.START
         page.horizontal_alignment = ft.CrossAxisAlignment.STRETCH
         chat_active["running"] = True
@@ -85,6 +85,7 @@ def main(page: ft.Page):
             chat_active["running"] = False
             show_auth_screen()
 
+        top_spacer = ft.Container(height=35, bgcolor="#2B2D31")
         header = ft.Container(
             content=ft.Row(
                 [
@@ -98,13 +99,13 @@ def main(page: ft.Page):
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             ),
             bgcolor="#2B2D31",
-            padding=ft.padding.only(left=15, right=15, top=40, bottom=12),
+            padding=15,
         )
 
         send_btn = ft.Container(
             content=ft.Text("Send", color="white", weight=ft.FontWeight.BOLD),
             bgcolor="#5865F2",
-            padding=ft.padding.symmetric(horizontal=18, vertical=14),
+            padding=14,
             border_radius=8,
             on_click=send_message,
         )
@@ -115,12 +116,13 @@ def main(page: ft.Page):
             padding=10,
         )
 
-        page.add(ft.Column([header, messages_list, input_bar], expand=True, spacing=0))
+        page.add(ft.Column([top_spacer, header, messages_list, input_bar], expand=True, spacing=0))
+        page.update()
         threading.Thread(target=fetch_messages, daemon=True).start()
 
     # --- LOGIN / REGISTER SCREEN ---
     def show_auth_screen():
-        page.clean()
+        page.controls.clear()
         page.vertical_alignment = ft.MainAxisAlignment.CENTER
         page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
 
@@ -157,28 +159,32 @@ def main(page: ft.Page):
                     json={"email": email, "password": password, "returnSecureToken": True},
                     timeout=15,
                 ).json()
+            except Exception as ex:
+                status_text.color = "#F23F42"
+                status_text.value = f"Network error: {ex}"
+                page.update()
+                return
 
-                if "error" in res:
-                    status_text.color = "#F23F42"
-                    status_text.value = f"Error: {res['error']['message']}"
-                    page.update()
-                else:
-                    if is_register and uname:
+            if "error" in res:
+                status_text.color = "#F23F42"
+                status_text.value = f"Error: {res['error']['message']}"
+                page.update()
+            else:
+                if is_register and uname:
+                    try:
                         requests.post(
                             f"https://identitytoolkit.googleapis.com/v1/accounts:update?key={FIREBASE_API_KEY}",
                             json={"idToken": res["idToken"], "displayName": uname, "returnSecureToken": False},
                             timeout=10,
                         )
-                        current_user["name"] = uname
-                    else:
-                        current_user["name"] = res.get("displayName") or email.split("@")[0]
+                    except Exception:
+                        pass
+                    current_user["name"] = uname
+                else:
+                    current_user["name"] = res.get("displayName") or email.split("@")[0]
 
-                    current_user["email"] = email
-                    show_chat_screen()
-            except Exception as ex:
-                status_text.color = "#F23F42"
-                status_text.value = f"Network error: {ex}"
-                page.update()
+                current_user["email"] = email
+                show_chat_screen()
 
         def forgot_password(e):
             email = (email_field.value or "").strip()
@@ -235,8 +241,8 @@ def main(page: ft.Page):
             border_radius=10,
         )
         page.add(card)
+        page.update()
 
     show_auth_screen()
 
 ft.run(main)
-            
