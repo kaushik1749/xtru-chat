@@ -88,5 +88,5 @@ def main(page: ft.Page):
 
     page.add(card)
 
-ft.app(target=main)
+ft.run(main)
   
