@@ -9,37 +9,7 @@ def main(page: ft.Page):
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
 
     # ==========================================
-    # 1. BACKGROUND MUSIC SETUP
-    # ==========================================
-    bday_music = ft.Audio(
-        src="bday_music.mp3",  # assets folder se load hoga
-        autoplay=False,
-        volume=0.8,
-        release_mode=ft.audio.ReleaseMode.LOOP  # Song repeat hota rahega
-    )
-    page.overlay.append(bday_music)
-    is_playing = [False]
-
-    def toggle_music(e):
-        if is_playing[0]:
-            bday_music.pause()
-            music_btn.text = "Play Music 🎵"
-            is_playing[0] = False
-        else:
-            bday_music.resume()
-            music_btn.text = "Pause Music ⏸️"
-            is_playing[0] = True
-        page.update()
-
-    music_btn = ft.ElevatedButton(
-        text="Pause Music ⏸️",
-        bgcolor="#9b5de5",
-        color="#ffffff",
-        on_click=toggle_music
-    )
-
-    # ==========================================
-    # 2. REASONS LIST
+    # 1. REASONS LIST (6 Saal ki Masti & Ladai)
     # ==========================================
     reasons = [
         "1. 6 saal ho gaye, par hamari ladai aaj bhi WWE se kam nahi hoti! 😂",
@@ -52,18 +22,14 @@ def main(page: ft.Page):
     reason_index = [0]
 
     # ==========================================
-    # 3. MAIN CELEBRATION SCREEN
+    # 2. MAIN CELEBRATION SCREEN
     # ==========================================
     def show_main_screen(e):
         page.controls.clear()
 
-        # Surprise khulte hi music start karein
-        bday_music.play()
-        is_playing[0] = True
-
         # --- Virtual Cake ---
         candles_lit = [True]
-        cake_emoji = ft.Text("🕯️🕯️🕯️\n🎂", size=55, text_align=ft.TextAlign.CENTER)
+        cake_emoji = ft.Text("🕯️🕯️🕯️\n🎂", size=58, text_align=ft.TextAlign.CENTER)
         cake_status = ft.Text(
             "Aankhein band karo, wish maango aur candles bujhao!",
             size=14,
@@ -88,12 +54,14 @@ def main(page: ft.Page):
             text="Blow Candles 💨",
             bgcolor="#ff4d8d",
             color="#ffffff",
+            height=45,
             on_click=toggle_candles
         )
 
         cake_card = ft.Container(
             bgcolor="#2d1b3d",
-            border_radius=16,
+            border=ft.border.all(1, "#ff4d8d"),
+            border_radius=18,
             padding=20,
             width=340,
             content=ft.Column(
@@ -105,30 +73,6 @@ def main(page: ft.Page):
                 ],
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 spacing=12
-            )
-        )
-
-        # --- Photo Gallery (Memories) ---
-        photo_gallery = ft.Container(
-            bgcolor="#2d1b3d",
-            border_radius=16,
-            padding=20,
-            width=340,
-            content=ft.Column(
-                [
-                    ft.Text("📸 Best Memories", size=20, weight=ft.FontWeight.BOLD, color="#ff85b3"),
-                    ft.Row(
-                        [
-                            ft.Image(src="photo1.jpg", width=260, height=260, fit=ft.ImageFit.COVER, border_radius=12),
-                            ft.Image(src="photo2.jpg", width=260, height=260, fit=ft.ImageFit.COVER, border_radius=12),
-                        ],
-                        scroll=ft.ScrollMode.AUTO,  # Side me swipe karne ke liye
-                        spacing=12
-                    ),
-                    ft.Text("Swipe karke aur photos dekho 👉", size=12, color="#e0c3fc")
-                ],
-                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                spacing=10
             )
         )
 
@@ -149,7 +93,8 @@ def main(page: ft.Page):
 
         letter_card = ft.Container(
             bgcolor="#2d1b3d",
-            border_radius=16,
+            border=ft.border.all(1, "#9b5de5"),
+            border_radius=18,
             padding=20,
             width=340,
             content=ft.Column(
@@ -161,7 +106,7 @@ def main(page: ft.Page):
             )
         )
 
-        # --- Interactive Reasons ---
+        # --- Interactive Reasons Section ---
         reason_display = ft.Text(
             "Niche button dabao aur dekho tum kyun special ho 👇",
             size=15,
@@ -176,7 +121,8 @@ def main(page: ft.Page):
 
         reason_card = ft.Container(
             bgcolor="#2d1b3d",
-            border_radius=16,
+            border=ft.border.all(1, "#ff85b3"),
+            border_radius=18,
             padding=20,
             width=340,
             content=ft.Column(
@@ -187,6 +133,7 @@ def main(page: ft.Page):
                         text="Next Reason ✨",
                         bgcolor="#9b5de5",
                         color="#ffffff",
+                        height=45,
                         on_click=next_reason
                     )
                 ],
@@ -195,19 +142,31 @@ def main(page: ft.Page):
             )
         )
 
+        # --- Main Screen Layout ---
         page.add(
             ft.Column(
                 [
                     ft.Container(height=10),
-                    ft.Text("🎉 Happy Birthday Nency! 🎉", size=28, weight=ft.FontWeight.BOLD, color="#ff4d8d", text_align=ft.TextAlign.CENTER),
-                    ft.Text("6 Saal ki Masti, Ladai aur Pyaar ✨", size=14, color="#e0c3fc", text_align=ft.TextAlign.CENTER),
-                    music_btn,
+                    ft.Text(
+                        "🎉 Happy Birthday Nency! 🎉",
+                        size=28,
+                        weight=ft.FontWeight.BOLD,
+                        color="#ff4d8d",
+                        text_align=ft.TextAlign.CENTER
+                    ),
+                    ft.Text(
+                        "6 Saal ki Masti, Ladai aur Pyaar ✨",
+                        size=14,
+                        color="#e0c3fc",
+                        text_align=ft.TextAlign.CENTER
+                    ),
+                    ft.Container(height=8),
                     cake_card,
-                    photo_gallery,
                     letter_card,
                     reason_card,
                     ft.Container(height=20),
-                    ft.Text("Made with ❤️ specially for Nency", size=12, color="#b892ff")
+                    ft.Text("Made with ❤️ specially for Nency", size=12, color="#b892ff"),
+                    ft.Container(height=15),
                 ],
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 spacing=18
@@ -216,7 +175,7 @@ def main(page: ft.Page):
         page.update()
 
     # ==========================================
-    # 4. WELCOME SURPRISE SCREEN
+    # 3. WELCOME SURPRISE SCREEN
     # ==========================================
     welcome_screen = ft.Container(
         expand=True,
@@ -224,9 +183,14 @@ def main(page: ft.Page):
         padding=20,
         content=ft.Column(
             [
-                ft.Container(height=60),
-                ft.Text("🎁", size=90),
-                ft.Text("Hey Nency!", size=32, weight=ft.FontWeight.BOLD, color="#ff85b3"),
+                ft.Container(height=70),
+                ft.Text("🎁", size=95),
+                ft.Text(
+                    "Hey Nency!",
+                    size=34,
+                    weight=ft.FontWeight.BOLD,
+                    color="#ff85b3"
+                ),
                 ft.Text(
                     "Tumhare liye ek chota sa birthday surprise hai...",
                     size=16,
@@ -238,8 +202,8 @@ def main(page: ft.Page):
                     text="Open Your Surprise ✨",
                     bgcolor="#ff4d8d",
                     color="#ffffff",
-                    height=50,
-                    width=240,
+                    height=52,
+                    width=250,
                     on_click=show_main_screen
                 )
             ],
@@ -250,5 +214,4 @@ def main(page: ft.Page):
 
     page.add(welcome_screen)
 
-# assets_dir="assets" likhna zaroori hai taaki photos aur mp3 load hon
-ft.app(target=main, assets_dir="assets")
+ft.app(target=main)
