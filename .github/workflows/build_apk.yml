@@ -11,14 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
           java-version: '17'
-
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
 
       - uses: actions/setup-python@v5
         with:
@@ -28,7 +24,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Build APK
-        run: flet build apk --product "Happy Birthday Nency" --project "nency_bday"
+        run: flet build apk --yes --product "Happy Birthday Nency" --project "nency_bday"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
